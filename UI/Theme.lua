@@ -68,9 +68,8 @@ return function(Ctx)
     end
 
     function Theme.Corner(inst, radius)
-        return Theme.Create("UICorner", {
-            CornerRadius = UDim.new(0, radius or 6),
-        }, inst)
+        -- Rounded corners removed
+        return nil
     end
 
     function Theme.Stroke(inst, color, thickness, transparency)

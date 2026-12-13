@@ -15,7 +15,6 @@ return function(Ctx, Theme, ColorPicker)
             BorderSizePixel = 0,
             ZIndex = 4,
         }, parent)
-        Theme.Corner(card, 8)
         Theme.Stroke(card, C.Border, 1, 0.25)
 
         local header = Theme.Create("Frame", {
@@ -24,7 +23,6 @@ return function(Ctx, Theme, ColorPicker)
             BorderSizePixel = 0,
             ZIndex = 5,
         }, card)
-        Theme.Corner(header, 8)
         Theme.Create("Frame", {
             Size = UDim2.new(1, 0, 0, 8),
             Position = UDim2.new(0, 0, 1, -8),
@@ -40,7 +38,6 @@ return function(Ctx, Theme, ColorPicker)
             BorderSizePixel = 0,
             ZIndex = 6,
         }, header)
-        Theme.Corner(accentDot, 2)
 
         Theme.Create("TextLabel", {
             Size = UDim2.new(1, -24, 1, 0),
@@ -111,7 +108,6 @@ return function(Ctx, Theme, ColorPicker)
             BackgroundColor3 = C.ToggleOff,
             ZIndex = 6,
         }, row)
-        Theme.Corner(track, 10)
 
         local knob = Theme.Create("Frame", {
             Size = UDim2.new(0, 14, 0, 14),
@@ -119,7 +115,6 @@ return function(Ctx, Theme, ColorPicker)
             BackgroundColor3 = C.ToggleKnob,
             ZIndex = 7,
         }, track)
-        Theme.Corner(knob, 7)
 
         local function Refresh(instant)
             local on = Ctx.Settings[settingName] == true
@@ -190,7 +185,6 @@ return function(Ctx, Theme, ColorPicker)
             TextColor3 = C.TextSecondary,
             ZIndex = 6,
         }, container)
-        Theme.Corner(valLbl, 4)
 
         local trackHitbox = Theme.Create("TextButton", {
             Size = UDim2.new(1, 0, 0, 16),
@@ -207,14 +201,12 @@ return function(Ctx, Theme, ColorPicker)
             BackgroundColor3 = C.ControlBg,
             ZIndex = 6,
         }, trackHitbox)
-        Theme.Corner(track, 3)
 
         local fill = Theme.Create("Frame", {
             Size = UDim2.new(0, 0, 1, 0),
             BackgroundColor3 = C.Accent,
             ZIndex = 7,
         }, track)
-        Theme.Corner(fill, 3)
 
         local knob = Theme.Create("Frame", {
             Size = UDim2.new(0, 12, 0, 12),
@@ -223,7 +215,6 @@ return function(Ctx, Theme, ColorPicker)
             BackgroundColor3 = C.ToggleKnob,
             ZIndex = 8,
         }, track)
-        Theme.Corner(knob, 6)
         Theme.Stroke(knob, C.Accent, 1.5, 0)
 
         local function RenderValue(val)
@@ -308,7 +299,6 @@ return function(Ctx, Theme, ColorPicker)
             LayoutOrder = 2,
             ZIndex = 6,
         }, wrapper)
-        Theme.Corner(headerBtn, 6)
         Theme.Stroke(headerBtn, C.Border, 1, 0.35)
 
         local valLbl = Theme.Create("TextLabel", {
@@ -343,7 +333,6 @@ return function(Ctx, Theme, ColorPicker)
             LayoutOrder = 3,
             ZIndex = 8,
         }, wrapper)
-        Theme.Corner(listFrame, 6)
         Theme.Stroke(listFrame, C.Border, 1, 0.25)
         Theme.Padding(listFrame, 4, 4, 4, 4)
         Theme.Create("UIListLayout", {
@@ -392,7 +381,6 @@ return function(Ctx, Theme, ColorPicker)
                 LayoutOrder = i,
                 ZIndex = 9,
             }, listFrame)
-            Theme.Corner(optBtn, 4)
 
             table.insert(optionBtns, {Btn = optBtn, Value = opt})
 
@@ -435,6 +423,46 @@ return function(Ctx, Theme, ColorPicker)
         return {Wrapper = wrapper, UpdateDisplay = UpdateDisplay}
     end
 
+    function Components.AddTextBox(section, text, defaultValue, placeholder, callback)
+        local container = Theme.Create("Frame", {
+            Size = UDim2.new(1, 0, 0, 38),
+            BackgroundTransparency = 1,
+            ZIndex = 6,
+        }, section)
+
+        local lbl = Theme.Create("TextLabel", {
+            Size = UDim2.new(1, 0, 0, 16),
+            BackgroundTransparency = 1,
+            Text = text,
+            Font = Theme.Fonts.Medium,
+            TextSize = 12,
+            TextColor3 = C.TextSecondary,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            ZIndex = 6,
+        }, container)
+
+        local box = Theme.Create("TextBox", {
+            Size = UDim2.new(1, 0, 0, 24),
+            Position = UDim2.new(0, 0, 0, 18),
+            BackgroundColor3 = C.ControlBg,
+            Text = defaultValue or "",
+            PlaceholderText = placeholder or "",
+            Font = Theme.Fonts.Regular,
+            TextSize = 12,
+            TextColor3 = C.TextPrimary,
+            PlaceholderColor3 = C.TextMuted,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            ClearTextOnFocus = false,
+            ZIndex = 6,
+        }, container)
+
+        box.FocusLost:Connect(function(enterPressed)
+            if callback then callback(box.Text, enterPressed) end
+        end)
+
+        return box
+    end
+
     function Components.AddKeybind(section, text, settingName, callback)
         local row = Theme.Create("Frame", {
             Size = UDim2.new(1, 0, 0, 26),
@@ -466,7 +494,6 @@ return function(Ctx, Theme, ColorPicker)
             AutoButtonColor = false,
             ZIndex = 6,
         }, row)
-        Theme.Corner(pill, 5)
         Theme.Stroke(pill, C.Border, 1, 0.3)
 
         local listening = false
@@ -533,7 +560,6 @@ return function(Ctx, Theme, ColorPicker)
             AutoButtonColor = false,
             ZIndex = 6,
         }, row)
-        Theme.Corner(swatch, 5)
         Theme.Stroke(swatch, C.Border, 1, 0.2)
 
         swatch.MouseButton1Click:Connect(function()
@@ -564,7 +590,6 @@ return function(Ctx, Theme, ColorPicker)
             AutoButtonColor = false,
             ZIndex = 6,
         }, section)
-        Theme.Corner(btn, 6)
 
         btn.MouseButton1Click:Connect(function()
             if callback then

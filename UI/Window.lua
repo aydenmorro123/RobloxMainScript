@@ -33,12 +33,11 @@ return function(Ctx, Theme, ColorPicker, Components)
             ClipsDescendants = false,
             ZIndex = 1,
         }, sg)
-        Theme.Corner(main, 12)
         Window.MainFrame = main
         Window.MainStroke = Theme.Stroke(main, Ctx.Settings.UIBorderColor or C.Border, Ctx.Settings.UIBorderThickness or 2, 0)
         Window.UIScale = Theme.Create("UIScale", {Scale = Ctx.Settings.UIScale or 1}, main)
 
-        -- Clip container inside main so rounded corners clip children cleanly
+        -- Clip container inside main so children clip cleanly
         local clip = Theme.Create("Frame", {
             Name = "ClipContainer",
             Size = UDim2.new(1, 0, 1, 0),
@@ -46,7 +45,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             ClipsDescendants = true,
             ZIndex = 2,
         }, main)
-        Theme.Corner(clip, 12)
 
         -- Left Sidebar
         local sidebar = Theme.Create("Frame", {
@@ -148,7 +146,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             AutoButtonColor = false,
             ZIndex = 5,
         }, header)
-        Theme.Corner(hideBtn, 6)
         hideBtn.MouseButton1Click:Connect(function()
             Window.SetVisible(false)
         end)
@@ -217,14 +214,14 @@ return function(Ctx, Theme, ColorPicker, Components)
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
-            ScrollBarThickness = 4,
+            ScrollBarThickness = 0,
             ScrollBarImageColor3 = C.Border,
             CanvasSize = UDim2.new(0, 0, 0, 0),
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
             Visible = false,
             ZIndex = 3,
         }, parent)
-        Theme.Padding(scroller, 14, 18, 16, 18)
+        Theme.Padding(scroller, 16, 24, 16, 18)
 
         local cols = Theme.Create("Frame", {
             Size = UDim2.new(1, 0, 0, 0),
@@ -272,7 +269,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             LayoutOrder = idx,
             ZIndex = 5,
         }, Window.TabList)
-        Theme.Corner(btn, 8)
 
         local indicator = Theme.Create("Frame", {
             Size = UDim2.new(0, 3, 0, 18),
@@ -281,7 +277,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             Visible = false,
             ZIndex = 6,
         }, btn)
-        Theme.Corner(indicator, 2)
 
         local lbl = Theme.Create("TextLabel", {
             Size = UDim2.new(1, -20, 1, 0),
@@ -322,7 +317,6 @@ return function(Ctx, Theme, ColorPicker, Components)
                 BackgroundColor3 = C.Card,
                 ZIndex = 4,
             }, tabPage)
-            Theme.Corner(subBar, 8)
             Theme.Stroke(subBar, C.Border, 1, 0.3)
             Theme.Padding(subBar, 4, 4, 4, 4)
             Theme.Create("UIListLayout", {
@@ -362,7 +356,6 @@ return function(Ctx, Theme, ColorPicker, Components)
                     LayoutOrder = sIdx,
                     ZIndex = 5,
                 }, subBar)
-                Theme.Corner(sBtn, 6)
 
                 local page = CreateTwoColumnPage(pagesArea)
                 tabObj.SubTabs[sName] = {Btn = sBtn, Page = page}

@@ -1,9 +1,9 @@
 -- Features/Misc/Configs.lua
--- Local config saving for every SilentHub setting
+-- Local config saving for every SilentHub setting with named JSON files
 
 return function(Ctx)
     local HttpService = game:GetService("HttpService")
-    local CONFIG_FILE = "SilentHub_Config.json"
+    local PREFIX = "SilentHub_Config_"
 
     local Configs = {}
 
@@ -64,46 +64,48 @@ return function(Ctx)
         return val
     end
 
-    function Configs.Save()
-        if not writefile then
-            return false, "writefile not available"
+    function Configs.GetList()
+        local list = {}
+        if listfiles then
+            local ok, files = pcall(listfiles, ".")
+            if ok and files then
+                for _, f in ipairs(files) do
+                    local match = f:match("^" .. PREFIX .. "(.+)%.json$")
+                    if match then
+                        table.insert(list, match)
+                    end
+                end
+            end
         end
+        return list
+    end
+
+    function Configs.Save(name)
+        if not writefile then return false, "writefile not available" end
         local data = {}
         for k, v in pairs(Ctx.Settings) do
             data[k] = Serialize(v)
         end
-        local ok, json = pcall(function()
-            return HttpService:JSONEncode(data)
-        end)
-        if not ok or not json then
-            return false, "encode failed: " .. tostring(json)
-        end
-        local wOk, wErr = pcall(function()
-            writefile(CONFIG_FILE, json)
-        end)
-        if not wOk then
-            return false, "write failed: " .. tostring(wErr)
-        end
+        local ok, json = pcall(function() return HttpService:JSONEncode(data) end)
+        if not ok or not json then return false, "encode failed" end
+        
+        local filename = PREFIX .. name .. ".json"
+        local wOk, wErr = pcall(function() writefile(filename, json) end)
+        if not wOk then return false, "write failed: " .. tostring(wErr) end
         return true
     end
 
-    function Configs.Load()
-        if not (isfile and readfile) then
-            return false, "filesystem not available"
-        end
-        if not isfile(CONFIG_FILE) then
-            return false, "no config file found"
-        end
-        local rOk, raw = pcall(readfile, CONFIG_FILE)
-        if not rOk or not raw then
-            return false, "read failed"
-        end
-        local dOk, data = pcall(function()
-            return HttpService:JSONDecode(raw)
-        end)
-        if not dOk or not data then
-            return false, "decode failed"
-        end
+    function Configs.Load(name)
+        if not (isfile and readfile) then return false, "filesystem not available" end
+        local filename = PREFIX .. name .. ".json"
+        if not isfile(filename) then return false, "file not found" end
+        
+        local rOk, raw = pcall(readfile, filename)
+        if not rOk or not raw then return false, "read failed" end
+        
+        local dOk, data = pcall(function() return HttpService:JSONDecode(raw) end)
+        if not dOk or not data then return false, "decode failed" end
+        
         for k, v in pairs(data) do
             local dv = Deserialize(v)
             if dv ~= nil then
@@ -113,62 +115,74 @@ return function(Ctx)
         return true
     end
 
-    function Configs.Delete()
-        if not (isfile and delfile) then
-            return false, "filesystem not available"
-        end
-        if not isfile(CONFIG_FILE) then
-            return false, "no config file found"
-        end
-        local ok, err = pcall(delfile, CONFIG_FILE)
+    function Configs.Delete(name)
+        if not (isfile and delfile) then return false, "filesystem not available" end
+        local filename = PREFIX .. name .. ".json"
+        if not isfile(filename) then return false, "file not found" end
+        local ok, err = pcall(delfile, filename)
         return ok, err
     end
 
-    function Configs.Exists()
-        if isfile then
-            return isfile(CONFIG_FILE)
-        end
-        return false
-    end
-
     function Configs.RegisterUI(tab, Components, Window)
-        local cfgSec = tab.AddSection(1, "Configs", "Main")
-        Components.AddLabel(cfgSec, "Save or load your full local configuration.")
-        Components.AddLabel(cfgSec, "Everything is saved to SilentHub_Config.json.")
+        local saveSec = tab.AddSection(1, "Save Config")
+        Components.AddLabel(saveSec, "Save your current settings.")
+        local nameBox = Components.AddTextBox(saveSec, "Config Name", "", "e.g. GameName_Settings")
 
-        Components.AddButton(cfgSec, "Save Config", function()
-            local ok, err = Configs.Save()
+        Components.AddButton(saveSec, "Save Config", function()
+            local name = nameBox.Text:gsub("%.json$", "")
+            if name == "" then
+                warn("[SilentHub] Please enter a config name.")
+                return
+            end
+            local ok, err = Configs.Save(name)
             if ok then
-                print("[SilentHub] Config saved to " .. CONFIG_FILE)
+                print("[SilentHub] Saved config: " .. name)
             else
                 warn("[SilentHub] Save failed: " .. tostring(err))
             end
-        end, "accent")
+        end)
 
-        Components.AddButton(cfgSec, "Load Config", function()
-            local ok, err = Configs.Load()
+        local loadSec = tab.AddSection(2, "Load / Delete Config")
+        Components.AddLabel(loadSec, "Select an existing config.")
+        
+        local dropdownWrapper
+        local function RefreshList()
+            if dropdownWrapper then
+                dropdownWrapper.Wrapper:Destroy()
+            end
+            local list = Configs.GetList()
+            if #list == 0 then
+                list = {"(No Configs Found)"}
+            end
+            dropdownWrapper = Components.AddDropdown(loadSec, "Select Config", list, "SelectedConfig", false)
+        end
+
+        RefreshList()
+
+        Components.AddButton(loadSec, "Load Selected", function()
+            local sel = Ctx.Settings.SelectedConfig
+            if not sel or sel == "(No Configs Found)" then return end
+            local ok, err = Configs.Load(sel)
             if ok then
-                print("[SilentHub] Config loaded. Reload script to refresh UI widgets.")
-                if Window and Window.ApplyAppearance then
-                    Window.ApplyAppearance()
-                end
+                print("[SilentHub] Loaded config: " .. sel)
+                if Window and Window.ApplyAppearance then Window.ApplyAppearance() end
             else
                 warn("[SilentHub] Load failed: " .. tostring(err))
             end
-        end, "accent")
+        end)
 
-        Components.AddButton(cfgSec, "Delete Config", function()
-            local ok, err = Configs.Delete()
+        Components.AddButton(loadSec, "Delete Selected", function()
+            local sel = Ctx.Settings.SelectedConfig
+            if not sel or sel == "(No Configs Found)" then return end
+            local ok, err = Configs.Delete(sel)
             if ok then
-                print("[SilentHub] Config deleted")
+                print("[SilentHub] Deleted config: " .. sel)
+                Ctx.Settings.SelectedConfig = nil
+                RefreshList()
             else
                 warn("[SilentHub] Delete failed: " .. tostring(err))
             end
         end, "danger")
-
-        local infoSec = tab.AddSection(2, "Info", "Main")
-        Components.AddLabel(infoSec, "Auto-loads on next script start.")
-        Components.AddLabel(infoSec, "Toggle widgets may need a menu reload.")
     end
 
     return Configs

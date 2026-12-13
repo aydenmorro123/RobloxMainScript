@@ -187,6 +187,8 @@ local Ctx = {
 
         FovChanger = false,
         FovValue = 90,
+
+        SelectedConfig = "",
     },
     State = {
         Running = true,
@@ -218,10 +220,6 @@ end)
 -- Load Configs module early so we can auto-load before UI is built
 local Configs = LoadModule("Features/Misc/Configs.lua")(Ctx)
 
-if Configs.Exists() then
-    pcall(Configs.Load)
-end
-
 -- Load UI System
 local Theme       = LoadModule("UI/Theme.lua")(Ctx)
 local ColorPicker = LoadModule("UI/ColorPicker.lua")(Ctx, Theme)
@@ -250,6 +248,7 @@ local MenuSettings    = LoadModule("Features/UICustomizations/MenuSettings.lua")
 local combatTab  = Window.AddTab("Combat")
 local visualsTab = Window.AddTab("Visuals", {"Main", "Customization", "Colors"})
 local miscTab    = Window.AddTab("Misc", {"Main", "UI", "HUD"})
+local configsTab = Window.AddTab("Configs")
 
 Aimbot.RegisterUI(combatTab, Components)
 Triggerbot.RegisterUI(combatTab, Components)
@@ -263,7 +262,7 @@ World.RegisterUI(miscTab, Components)
 Snow.RegisterUI(miscTab, Components)
 HUD.RegisterUI(miscTab, Components)
 MenuSettings.RegisterUI(miscTab, Components)
-Configs.RegisterUI(miscTab, Components, Window)
+Configs.RegisterUI(configsTab, Components, Window)
 
 -- Unload Handler
 getgenv().SilentHub = function(isUpdate)
