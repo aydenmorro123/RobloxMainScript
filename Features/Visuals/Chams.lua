@@ -36,7 +36,6 @@ return function(Ctx, Targeting)
             return
         end
 
-        local method = Settings.ChamsMethod
         local checkPart = head or char:FindFirstChild("Torso") or hrp
         local isPartVisible = Targeting.IsVisible(checkPart)
 
@@ -49,43 +48,19 @@ return function(Ctx, Targeting)
         if Settings.ChamsVisibleCheckFill and not isPartVisible then fillTransp = 1 end
         if Settings.ChamsVisibleCheckOutline and not isPartVisible then outlineTransp = 1 end
 
-        if method == "Highlight" then
-            if not Chams.Cache[instance] or not Chams.Cache[instance].Highlight then
-                Chams.Clear(instance)
-                local hl = Instance.new("Highlight")
-                hl.Parent = char
-                hl.Adornee = char
-                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                Chams.Cache[instance] = {Highlight = hl}
-            end
-            local hl = Chams.Cache[instance].Highlight
-            hl.FillColor = Settings.ChamsFillColor
-            hl.FillTransparency = fillTransp
-            hl.OutlineColor = Settings.ChamsOutlineColor
-            hl.OutlineTransparency = outlineTransp
-        elseif method == "XRay" then
-            if not Chams.Cache[instance] or not Chams.Cache[instance].Parts then
-                Chams.Clear(instance)
-                Chams.Cache[instance] = {Parts = {}}
-            end
-            for _, part in pairs(char:GetChildren()) do
-                if part:IsA("BasePart") then
-                    if not Chams.Cache[instance].Parts[part] then
-                        local b = Instance.new("BoxHandleAdornment")
-                        b.Parent = CoreGui
-                        b.Adornee = part
-                        b.AlwaysOnTop = true
-                        b.ZIndex = 0
-                        b.Size = part.Size
-                        Chams.Cache[instance].Parts[part] = b
-                    end
-                    local b = Chams.Cache[instance].Parts[part]
-                    b.Color3 = part.Color
-                    b.Transparency = 0.5
-                    if b.Size ~= part.Size then b.Size = part.Size end
-                end
-            end
+        if not Chams.Cache[instance] or not Chams.Cache[instance].Highlight then
+            Chams.Clear(instance)
+            local hl = Instance.new("Highlight")
+            hl.Parent = char
+            hl.Adornee = char
+            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            Chams.Cache[instance] = {Highlight = hl}
         end
+        local hl = Chams.Cache[instance].Highlight
+        hl.FillColor = Settings.ChamsFillColor
+        hl.FillTransparency = fillTransp
+        hl.OutlineColor = Settings.ChamsOutlineColor
+        hl.OutlineTransparency = outlineTransp
     end
 
     function Chams.RegisterUI(tab, Components)

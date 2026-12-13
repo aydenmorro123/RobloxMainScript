@@ -453,11 +453,13 @@ return function(Ctx, Theme, ColorPicker)
             ZIndex = 6,
         }, row)
 
+        local currentName = (Ctx.Settings[settingName] and Ctx.Settings[settingName].Name) or "?"
+
         local pill = Theme.Create("TextButton", {
             Size = UDim2.new(0, 72, 0, 22),
             Position = UDim2.new(1, -72, 0.5, -11),
             BackgroundColor3 = C.ControlBg,
-            Text = "[" .. (Ctx.Settings[settingName].Name or "?") .. "]",
+            Text = "[" .. currentName .. "]",
             Font = Theme.Fonts.Mono,
             TextSize = 11,
             TextColor3 = C.Accent,
@@ -475,6 +477,7 @@ return function(Ctx, Theme, ColorPicker)
 
         pill.MouseButton1Click:Connect(function()
             listening = true
+            Ctx.State.ListeningForKey = true
             pill.Text = "..."
             pill.TextColor3 = C.TextPrimary
         end)
@@ -495,6 +498,7 @@ return function(Ctx, Theme, ColorPicker)
                 return
             end
             listening = false
+            Ctx.State.ListeningForKey = false
             pill.Text = "[" .. Ctx.Settings[settingName].Name .. "]"
             pill.TextColor3 = C.Accent
             if callback then callback(Ctx.Settings[settingName]) end
@@ -540,6 +544,47 @@ return function(Ctx, Theme, ColorPicker)
         end)
 
         return {Row = row, Swatch = swatch}
+    end
+
+    function Components.AddButton(section, text, callback, style)
+        local bg
+        if style == "danger" then
+            bg = C.Danger
+        else
+            bg = C.Accent
+        end
+
+        local btn = Theme.Create("TextButton", {
+            Size = UDim2.new(1, 0, 0, 28),
+            BackgroundColor3 = bg,
+            Text = text,
+            Font = Theme.Fonts.Semi,
+            TextSize = 12,
+            TextColor3 = C.TextPrimary,
+            AutoButtonColor = false,
+            ZIndex = 6,
+        }, section)
+        Theme.Corner(btn, 6)
+
+        btn.MouseButton1Click:Connect(function()
+            if callback then
+                local ok, err = pcall(callback)
+                if not ok then
+                    warn("[SilentHub] Button error: " .. tostring(err))
+                end
+            end
+        end)
+
+        btn.MouseEnter:Connect(function()
+            Theme.Tween(btn, Theme.TweenFast, {
+                BackgroundColor3 = bg:Lerp(Color3.new(0, 0, 0), 0.18)
+            })
+        end)
+        btn.MouseLeave:Connect(function()
+            Theme.Tween(btn, Theme.TweenFast, {BackgroundColor3 = bg})
+        end)
+
+        return btn
     end
 
     return Components

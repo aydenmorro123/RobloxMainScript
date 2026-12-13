@@ -58,10 +58,13 @@ local Ctx = {
         UIScale = 1.0,
         ScaleString = "100%",
 
-        UIBorderColor = Color3.fromRGB(200, 0, 100),
+        UIBorderColor = Color3.fromRGB(48, 52, 68),
         UIBorderThickness = 2,
         UITitleColor = Color3.fromRGB(170, 0, 255),
         UITitlePos = "Left",
+
+        ToggleUIKey = {Type = "Key", Code = Enum.KeyCode.Insert, Name = "Insert"},
+        TerminateKey = {Type = "Key", Code = Enum.KeyCode.Home, Name = "Home"},
 
         AimAssist = false,
         AimSticky = false,
@@ -152,11 +155,10 @@ local Ctx = {
         ChamsOuterEnabled = false,
         ChamsVisibleCheckFill = false,
         ChamsVisibleCheckOutline = false,
-        ChamsMethod = "Highlight",
         ChamsFillColor = Color3.fromRGB(170, 0, 255),
         ChamsOutlineColor = Color3.fromRGB(0, 0, 0),
         ChamsFillTransparency = 5,
-        ChamsOutlineTransparency = 0,
+        ChamsOutlineTransparency = 5,
 
         RainbowEnabled = false,
         RainbowSelections = {},
@@ -201,6 +203,7 @@ local Ctx = {
         PreviewMode3D = false,
         GameNameStr = "Unknown Game",
         HUDAnims = {Watermark = 0, FPS = 0, Ping = 0, PlayerCount = 0, GameName = 0},
+        ListeningForKey = false,
     },
     Connections = {},
 }
@@ -211,6 +214,13 @@ task.spawn(function()
         Ctx.State.GameNameStr = info.Name
     end)
 end)
+
+-- Load Configs module early so we can auto-load before UI is built
+local Configs = LoadModule("Features/Misc/Configs.lua")(Ctx)
+
+if Configs.Exists() then
+    pcall(Configs.Load)
+end
 
 -- Load UI System
 local Theme       = LoadModule("UI/Theme.lua")(Ctx)
@@ -253,6 +263,7 @@ World.RegisterUI(miscTab, Components)
 Snow.RegisterUI(miscTab, Components)
 HUD.RegisterUI(miscTab, Components)
 MenuSettings.RegisterUI(miscTab, Components)
+Configs.RegisterUI(miscTab, Components, Window)
 
 -- Unload Handler
 getgenv().SilentHub = function(isUpdate)
@@ -278,14 +289,36 @@ end
 
 -- Global Hotkeys
 table.insert(Ctx.Connections, UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if input.KeyCode == Enum.KeyCode.Home then
-        if getgenv().SilentHub then
-            getgenv().SilentHub(false)
+    if gameProcessed then return end
+    if Ctx.State.ListeningForKey then return end
+
+    local termKey = Ctx.Settings.TerminateKey
+    if termKey then
+        local hit = false
+        if termKey.Type == "Key" and input.KeyCode == termKey.Code then
+            hit = true
+        elseif termKey.Type == "Mouse" and input.UserInputType == termKey.Code then
+            hit = true
         end
-        return
+        if hit then
+            if getgenv().SilentHub then
+                getgenv().SilentHub(false)
+            end
+            return
+        end
     end
-    if not gameProcessed and input.KeyCode == Enum.KeyCode.Insert then
-        Window.SetVisible(not Ctx.State.MenuVisible)
+
+    local toggleKey = Ctx.Settings.ToggleUIKey
+    if toggleKey then
+        local hit = false
+        if toggleKey.Type == "Key" and input.KeyCode == toggleKey.Code then
+            hit = true
+        elseif toggleKey.Type == "Mouse" and input.UserInputType == toggleKey.Code then
+            hit = true
+        end
+        if hit then
+            Window.SetVisible(not Ctx.State.MenuVisible)
+        end
     end
 end))
 

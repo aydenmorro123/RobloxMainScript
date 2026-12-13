@@ -106,7 +106,7 @@ return function(Ctx, Theme, Window, Targeting)
                 ZIndex = 1,
             }, gui)
             Theme.Corner(container, 12)
-            Theme.Stroke(container, Settings.UIBorderColor or C.Border, Settings.UIBorderThickness or 2, 0)
+            Theme.Stroke(container, C.Border, 1, 0.25)
 
             Theme.Create("TextLabel", {
                 Size = UDim2.new(1, -20, 0, 30),

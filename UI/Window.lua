@@ -26,8 +26,8 @@ return function(Ctx, Theme, ColorPicker, Components)
 
         local main = Theme.Create("Frame", {
             Name = "MainWindow",
-            Size = UDim2.new(0, 720, 0, 520),
-            Position = UDim2.new(0.5, -360, 0.5, -260),
+            Size = UDim2.new(0, 820, 0, 560),
+            Position = UDim2.new(0.5, -410, 0.5, -280),
             BackgroundColor3 = C.Background,
             BorderSizePixel = 0,
             ClipsDescendants = false,
@@ -68,14 +68,14 @@ return function(Ctx, Theme, ColorPicker, Components)
 
         -- Brand block
         local brandBox = Theme.Create("Frame", {
-            Size = UDim2.new(1, 0, 0, 64),
+            Size = UDim2.new(1, 0, 0, 44),
             BackgroundTransparency = 1,
             ZIndex = 4,
         }, sidebar)
 
         Theme.Create("TextLabel", {
             Size = UDim2.new(1, -24, 0, 24),
-            Position = UDim2.new(0, 14, 0, 14),
+            Position = UDim2.new(0, 14, 0.5, -12),
             BackgroundTransparency = 1,
             Text = "SILENTHUB",
             Font = Theme.Fonts.Bold,
@@ -85,22 +85,10 @@ return function(Ctx, Theme, ColorPicker, Components)
             ZIndex = 5,
         }, brandBox)
 
-        local subBadge = Theme.Create("TextLabel", {
-            Size = UDim2.new(1, -24, 0, 16),
-            Position = UDim2.new(0, 14, 0, 38),
-            BackgroundTransparency = 1,
-            Text = "Universal & Utilities",
-            Font = Theme.Fonts.Medium,
-            TextSize = 11,
-            TextColor3 = C.Accent,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 5,
-        }, brandBox)
-
         local tabList = Theme.Create("Frame", {
             Name = "TabList",
-            Size = UDim2.new(1, -16, 1, -118),
-            Position = UDim2.new(0, 8, 0, 70),
+            Size = UDim2.new(1, -16, 1, -60),
+            Position = UDim2.new(0, 8, 0, 52),
             BackgroundTransparency = 1,
             ZIndex = 4,
         }, sidebar)
@@ -109,18 +97,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             Padding = UDim.new(0, 6),
         }, tabList)
         Window.TabList = tabList
-
-        -- Footer hint
-        Theme.Create("TextLabel", {
-            Size = UDim2.new(1, -16, 0, 34),
-            Position = UDim2.new(0, 8, 1, -40),
-            BackgroundColor3 = C.Card,
-            Text = "[INS] Hide  •  [HOME] Unload",
-            Font = Theme.Fonts.Mono,
-            TextSize = 10,
-            TextColor3 = C.TextMuted,
-            ZIndex = 4,
-        }, sidebar)
 
         -- Right Main Area
         local rightArea = Theme.Create("Frame", {
@@ -202,8 +178,10 @@ return function(Ctx, Theme, ColorPicker, Components)
             Window.UIScale.Scale = S.UIScale
         end
         if Window.MainStroke then
+            local thick = S.UIBorderThickness or 0
+            Window.MainStroke.Enabled = thick > 0
             Window.MainStroke.Color = S.UIBorderColor or C.Border
-            Window.MainStroke.Thickness = S.UIBorderThickness or 2
+            Window.MainStroke.Thickness = thick
         end
         if Window.TitleLabel then
             Window.TitleLabel.TextColor3 = S.UITitleColor or C.Accent
@@ -229,7 +207,7 @@ return function(Ctx, Theme, ColorPicker, Components)
 
     function Window.GetBounds()
         if not Window.MainFrame then
-            return Vector2.new(100, 100), Vector2.new(720, 520), false
+            return Vector2.new(100, 100), Vector2.new(820, 560), false
         end
         return Window.MainFrame.AbsolutePosition, Window.MainFrame.AbsoluteSize, Window.MainFrame.Visible
     end
@@ -246,7 +224,7 @@ return function(Ctx, Theme, ColorPicker, Components)
             Visible = false,
             ZIndex = 3,
         }, parent)
-        Theme.Padding(scroller, 12, 14, 14, 14)
+        Theme.Padding(scroller, 14, 18, 16, 18)
 
         local cols = Theme.Create("Frame", {
             Size = UDim2.new(1, 0, 0, 0),
@@ -339,8 +317,8 @@ return function(Ctx, Theme, ColorPicker, Components)
         if subTabNames and #subTabNames > 0 then
             local subBar = Theme.Create("Frame", {
                 Name = "SubTabBar",
-                Size = UDim2.new(1, -28, 0, 32),
-                Position = UDim2.new(0, 14, 0, 10),
+                Size = UDim2.new(1, -36, 0, 32),
+                Position = UDim2.new(0, 18, 0, 12),
                 BackgroundColor3 = C.Card,
                 ZIndex = 4,
             }, tabPage)
@@ -354,8 +332,8 @@ return function(Ctx, Theme, ColorPicker, Components)
             }, subBar)
 
             local pagesArea = Theme.Create("Frame", {
-                Size = UDim2.new(1, 0, 1, -46),
-                Position = UDim2.new(0, 0, 0, 46),
+                Size = UDim2.new(1, 0, 1, -48),
+                Position = UDim2.new(0, 0, 0, 48),
                 BackgroundTransparency = 1,
                 ZIndex = 3,
             }, tabPage)

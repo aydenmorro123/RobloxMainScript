@@ -1,7 +1,7 @@
 -- Features/Misc/HUD.lua
 -- Corner pill HUD (Watermark, FPS, Ping, Player Count, Game Name)
 
-return function(Ctx)
+return function(Ctx, Window)
     local Players = Ctx.Services.Players
     local Stats = Ctx.Services.Stats
     local Settings = Ctx.Settings
@@ -35,6 +35,18 @@ return function(Ctx)
         Components.AddDropdown(hudExtras, "Players Position", posOpts, "PlayerCountPos", false)
         Components.AddToggle(hudExtras, "Game Name", "ShowGameName")
         Components.AddDropdown(hudExtras, "Game Position", posOpts, "GameNamePos", false)
+
+        local keySec = tab.AddSection(2, "Menu Keybinds", "HUD")
+        Components.AddKeybind(keySec, "Toggle UI", "ToggleUIKey", function()
+            if Window and Window.UpdateKeybindHint then
+                Window.UpdateKeybindHint()
+            end
+        end)
+        Components.AddKeybind(keySec, "Terminate", "TerminateKey", function()
+            if Window and Window.UpdateKeybindHint then
+                Window.UpdateKeybindHint()
+            end
+        end)
     end
 
     function HUD.Update(deltaTime)

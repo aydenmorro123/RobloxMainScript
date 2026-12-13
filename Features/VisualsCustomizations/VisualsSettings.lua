@@ -35,7 +35,6 @@ return function(Ctx)
         Components.AddSlider(miscSec, "Circle Opacity", 0.001, 10, "HeadCircleTransparency", true)
         Components.AddSlider(miscSec, "Tracer Opacity", 0.001, 10, "TracerTransparency", true)
         Components.AddDropdown(miscSec, "Tracer Origin", {"Bottom", "Center", "Top", "Mouse"}, "TracerStart", false)
-        Components.AddDropdown(miscSec, "Chams Method", {"Highlight", "XRay"}, "ChamsMethod", false)
         Components.AddSlider(miscSec, "Inner Opacity", 0.001, 10, "ChamsFillTransparency", true)
         Components.AddSlider(miscSec, "Outer Opacity", 0.001, 10, "ChamsOutlineTransparency", true)
 
