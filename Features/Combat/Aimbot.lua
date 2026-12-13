@@ -104,11 +104,20 @@ return function(Ctx, Targeting)
                     local smooth = Settings.AimSmoothingEnabled and Settings.AimSmoothingVal or 1
                     if smooth < 1 then smooth = 1 end
 
+                    -- Stealth: Add slight jitter to prevent anti-cheat behavioral detection
+                    local jitterX = (math.random(-10, 10) / 100)
+                    local jitterY = (math.random(-10, 10) / 100)
+
                     if Settings.AimStyle == "Mouse" and mousemoverel then
-                        mousemoverel(distVector.X / smooth, distVector.Y / smooth)
+                        local moveX = (distVector.X / smooth) + jitterX
+                        local moveY = (distVector.Y / smooth) + jitterY
+                        mousemoverel(moveX, moveY)
                     elseif Settings.AimStyle == "Camera" then
                         local curCFrame = cam.CFrame
                         local targetCFrame = CFrame.new(curCFrame.Position, target3D)
+                        
+                        -- Add jitter to camera target
+                        targetCFrame = targetCFrame * CFrame.Angles(math.rad(jitterY), math.rad(jitterX), 0)
                         cam.CFrame = curCFrame:Lerp(targetCFrame, 1 / smooth)
                     end
                 end

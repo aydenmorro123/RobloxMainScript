@@ -36,6 +36,17 @@ return function(Ctx)
         TweenMed  = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
     }
 
+    function Theme.RandomString(len)
+        len = len or 8
+        local chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        local res = ""
+        for i = 1, len do
+            local idx = math.random(1, #chars)
+            res = res .. chars:sub(idx, idx)
+        end
+        return res
+    end
+
     function Theme.GetGuiParent()
         if gethui then
             local ok, res = pcall(gethui)
@@ -45,6 +56,14 @@ return function(Ctx)
             return CoreGui
         end
         return CoreGui
+    end
+
+    function Theme.ProtectGui(gui)
+        if syn and syn.protect_gui then
+            pcall(syn.protect_gui, gui)
+        elseif fluxus and fluxus.protect_gui then
+            pcall(fluxus.protect_gui, gui)
+        end
     end
 
     function Theme.Create(className, props, parent)
@@ -68,7 +87,6 @@ return function(Ctx)
     end
 
     function Theme.Corner(inst, radius)
-        -- Rounded corners removed
         return nil
     end
 

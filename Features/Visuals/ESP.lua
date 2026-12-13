@@ -8,6 +8,7 @@ return function(Ctx, Targeting, Chams)
 
     local ESP = {
         Cache = {},
+        BoundsCache = {},
     }
 
     local function GetFontID(name)
@@ -88,8 +89,8 @@ return function(Ctx, Targeting, Chams)
     function ESP.RegisterUI(tab, Components)
         local globalSec = tab.AddSection(1, "Global & Preview", "Main")
         Components.AddToggle(globalSec, "Enable Visuals", "VisualsEnabled")
+        Components.AddDropdown(globalSec, "3D Style", {"AABB", "Mesh", "Skeleton"}, "Box3DStyle", false)
         Components.AddToggle(globalSec, "Visuals Preview", "VisualsPreview")
-        Components.AddToggle(globalSec, "Live Pose Preview", "VisualsLivePreview")
         Components.AddToggle(globalSec, "Team Check", "TeamCheck")
         Components.AddToggle(globalSec, "Include NPCs", "TargetNPCs")
 
@@ -124,6 +125,7 @@ return function(Ctx, Targeting, Chams)
                 Chams.Clear(inst)
                 DestroyESPObj(esp)
                 ESP.Cache[inst] = nil
+                ESP.BoundsCache[inst] = nil
             end
         end
 
@@ -143,6 +145,7 @@ return function(Ctx, Targeting, Chams)
 
             if not ESP.Cache[instance] then
                 ESP.Cache[instance] = CreateESPObj()
+                ESP.BoundsCache[instance] = nil
             end
             local esp = ESP.Cache[instance]
 
@@ -155,7 +158,62 @@ return function(Ctx, Targeting, Chams)
             if char and hrp and hum and hum.Health > 0 then
                 local dist = (cam.CFrame.Position - hrp.Position).Magnitude
                 if dist <= Settings.VisualsLimit then
-                    local cframe, size = char:GetBoundingBox()
+                    
+                    -- Dynamic 3D Bounds Caching
+                    local cframe, size
+                    if Settings.Box3DStyle == "AABB" then
+                        cframe, size = char:GetBoundingBox()
+                    else
+                        if not ESP.BoundsCache[instance] then
+                            local min = Vector3.new(math.huge, math.huge, math.huge)
+                            local max = Vector3.new(-math.huge, -math.huge, -math.huge)
+                            local skeletonParts = {
+                                ["Head"] = true, ["UpperTorso"] = true, ["LowerTorso"] = true,
+                                ["LeftUpperArm"] = true, ["LeftLowerArm"] = true, ["LeftHand"] = true,
+                                ["RightUpperArm"] = true, ["RightLowerArm"] = true, ["RightHand"] = true,
+                                ["LeftUpperLeg"] = true, ["LeftLowerLeg"] = true, ["LeftFoot"] = true,
+                                ["RightUpperLeg"] = true, ["RightLowerLeg"] = true, ["RightFoot"] = true,
+                                ["Torso"] = true, ["Left Arm"] = true, ["Right Arm"] = true, ["Left Leg"] = true, ["Right Leg"] = true
+                            }
+                            for _, part in ipairs(char:GetDescendants()) do
+                                if part:IsA("BasePart") then
+                                    local include = true
+                                    if Settings.Box3DStyle == "Skeleton" then
+                                        include = skeletonParts[part.Name] == true
+                                    end
+                                    if include then
+                                        local cf = part.CFrame
+                                        local sz = part.Size
+                                        for x = -1, 1, 2 do
+                                            for y = -1, 1, 2 do
+                                                for z = -1, 1, 2 do
+                                                    local worldPos = (cf * CFrame.new(sz.X/2*x, sz.Y/2*y, sz.Z/2*z)).Position
+                                                    min = Vector3.new(math.min(min.X, worldPos.X), math.min(min.Y, worldPos.Y), math.min(min.Z, worldPos.Z))
+                                                    max = Vector3.new(math.max(max.X, worldPos.X), math.max(max.Y, worldPos.Y), math.max(max.Z, worldPos.Z))
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                            if min.X == math.huge then
+                                -- Fallback if no parts found
+                                local pos = char:GetPivot().Position
+                                min = pos - Vector3.new(2, 3, 2)
+                                max = pos + Vector3.new(2, 3, 2)
+                            else
+                                -- Add +2 on every side as requested
+                                min = min - Vector3.new(2, 2, 2)
+                                max = max + Vector3.new(2, 2, 2)
+                            end
+                            local center = (min + max) / 2
+                            local sz = max - min
+                            ESP.BoundsCache[instance] = {cf = CFrame.new(center), size = sz}
+                        end
+                        cframe = ESP.BoundsCache[instance].cf
+                        size = ESP.BoundsCache[instance].size
+                    end
+
                     local topPos = cframe.Position + Vector3.new(0, size.Y / 2, 0)
                     local botPos = cframe.Position - Vector3.new(0, size.Y / 2, 0)
                     local top, tVis = cam:WorldToViewportPoint(topPos)
@@ -502,6 +560,7 @@ return function(Ctx, Targeting, Chams)
             Chams.Clear(inst)
         end
         ESP.Cache = {}
+        ESP.BoundsCache = {}
     end
 
     return ESP

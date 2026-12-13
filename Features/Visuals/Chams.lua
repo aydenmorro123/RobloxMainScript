@@ -7,18 +7,33 @@ return function(Ctx, Targeting)
 
     local Chams = {
         Cache = {},
+        Folder = nil,
     }
+
+    -- Stealth: Create a hidden folder in Camera (or gethui) to hold highlights
+    -- Parenting Highlights to the character is easily detected by anti-cheats.
+    local function GetHiddenFolder()
+        if Chams.Folder and Chams.Folder.Parent then return Chams.Folder end
+        local cam = workspace.CurrentCamera
+        if not cam then return nil end
+        
+        local folder = Instance.new("Folder")
+        folder.Name = "RbxNode_" .. tostring(math.random(100000, 999999))
+        if gethui then
+            pcall(function() folder.Parent = gethui() end)
+        end
+        if not folder.Parent then
+            folder.Parent = cam
+        end
+        Chams.Folder = folder
+        return folder
+    end
 
     function Chams.Clear(instance)
         if not instance or not Chams.Cache[instance] then return end
         local entry = Chams.Cache[instance]
         if entry.Highlight then
             pcall(function() entry.Highlight:Destroy() end)
-        end
-        if entry.Parts then
-            for _, p in pairs(entry.Parts) do
-                pcall(function() p:Destroy() end)
-            end
         end
         Chams.Cache[instance] = nil
     end
@@ -50,8 +65,12 @@ return function(Ctx, Targeting)
 
         if not Chams.Cache[instance] or not Chams.Cache[instance].Highlight then
             Chams.Clear(instance)
+            local folder = GetHiddenFolder()
+            if not folder then return end
+            
             local hl = Instance.new("Highlight")
-            hl.Parent = char
+            hl.Name = "Sys_" .. tostring(math.random(1000, 9999))
+            hl.Parent = folder
             hl.Adornee = char
             hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
             Chams.Cache[instance] = {Highlight = hl}
@@ -73,6 +92,10 @@ return function(Ctx, Targeting)
 
     function Chams.Cleanup()
         Chams.ClearAll()
+        if Chams.Folder then
+            pcall(function() Chams.Folder:Destroy() end)
+            Chams.Folder = nil
+        end
     end
 
     return Chams

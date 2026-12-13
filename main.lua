@@ -98,7 +98,7 @@ local Ctx = {
         VisualsEnabled = false,
         VisualsLimit = 1000,
         VisualsPreview = false,
-        VisualsLivePreview = false,
+        Box3DStyle = "AABB",
 
         TeamCheck = false,
         TargetNPCs = true,
