@@ -10,7 +10,6 @@ return function(Ctx, Theme, ColorPicker, Components)
         MainFrame = nil,
         MainStroke = nil,
         UIScale = nil,
-        TitleLabel = nil,
     }
 
     function Window.Create()
@@ -64,7 +63,7 @@ return function(Ctx, Theme, ColorPicker, Components)
             ZIndex = 4,
         }, sidebar)
 
-        -- Brand block
+        -- Brand block (Only Title kept)
         local brandBox = Theme.Create("Frame", {
             Size = UDim2.new(1, 0, 0, 44),
             BackgroundTransparency = 1,
@@ -122,19 +121,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             ZIndex = 5,
         }, header)
 
-        local titleLbl = Theme.Create("TextLabel", {
-            Size = UDim2.new(1, -56, 1, 0),
-            Position = UDim2.new(0, 16, 0, 0),
-            BackgroundTransparency = 1,
-            Text = "SilentHub",
-            Font = Theme.Fonts.Bold,
-            TextSize = 15,
-            TextColor3 = Ctx.Settings.UITitleColor or C.Accent,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 5,
-        }, header)
-        Window.TitleLabel = titleLbl
-
         local hideBtn = Theme.Create("TextButton", {
             Size = UDim2.new(0, 26, 0, 26),
             Position = UDim2.new(1, -36, 0.5, -13),
@@ -180,16 +166,6 @@ return function(Ctx, Theme, ColorPicker, Components)
             Window.MainStroke.Color = S.UIBorderColor or C.Border
             Window.MainStroke.Thickness = thick
         end
-        if Window.TitleLabel then
-            Window.TitleLabel.TextColor3 = S.UITitleColor or C.Accent
-            if S.UITitlePos == "Center" then
-                Window.TitleLabel.TextXAlignment = Enum.TextXAlignment.Center
-            elseif S.UITitlePos == "Right" then
-                Window.TitleLabel.TextXAlignment = Enum.TextXAlignment.Right
-            else
-                Window.TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-            end
-        end
     end
 
     function Window.SetVisible(visible)
@@ -215,16 +191,16 @@ return function(Ctx, Theme, ColorPicker, Components)
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ScrollBarThickness = 0,
-            ScrollBarImageColor3 = C.Border,
             CanvasSize = UDim2.new(0, 0, 0, 0),
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
             Visible = false,
             ZIndex = 3,
         }, parent)
-        Theme.Padding(scroller, 16, 24, 16, 18)
 
+        -- Use strict positioning to guarantee 18px padding on left/right
         local cols = Theme.Create("Frame", {
-            Size = UDim2.new(1, 0, 0, 0),
+            Size = UDim2.new(1, -36, 0, 0),
+            Position = UDim2.new(0, 18, 0, 16),
             AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1,
             ZIndex = 3,

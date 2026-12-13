@@ -31,17 +31,10 @@ return function(Ctx, Theme, ColorPicker)
             ZIndex = 5,
         }, header)
 
-        local accentDot = Theme.Create("Frame", {
-            Size = UDim2.new(0, 3, 0, 14),
-            Position = UDim2.new(0, 10, 0.5, -7),
-            BackgroundColor3 = C.Accent,
-            BorderSizePixel = 0,
-            ZIndex = 6,
-        }, header)
-
+        -- Removed the pink accent dot/line here
         Theme.Create("TextLabel", {
             Size = UDim2.new(1, -24, 1, 0),
-            Position = UDim2.new(0, 20, 0, 0),
+            Position = UDim2.new(0, 12, 0, 0),
             BackgroundTransparency = 1,
             Text = string.upper(title),
             Font = Theme.Fonts.Bold,
@@ -175,6 +168,7 @@ return function(Ctx, Theme, ColorPicker)
             ZIndex = 6,
         }, container)
 
+        -- Cleaner value box
         local valLbl = Theme.Create("TextLabel", {
             Size = UDim2.new(0, 56, 0, 18),
             Position = UDim2.new(1, -56, 0, 0),
@@ -182,7 +176,8 @@ return function(Ctx, Theme, ColorPicker)
             Text = tostring(Ctx.Settings[settingName]),
             Font = Theme.Fonts.Mono,
             TextSize = 11,
-            TextColor3 = C.TextSecondary,
+            TextColor3 = C.TextPrimary,
+            TextXAlignment = Enum.TextXAlignment.Center, -- Centered text
             ZIndex = 6,
         }, container)
 
@@ -195,9 +190,10 @@ return function(Ctx, Theme, ColorPicker)
             ZIndex = 7,
         }, container)
 
+        -- Thinner, cleaner track
         local track = Theme.Create("Frame", {
-            Size = UDim2.new(1, 0, 0, 6),
-            Position = UDim2.new(0, 0, 0.5, -3),
+            Size = UDim2.new(1, 0, 0, 4),
+            Position = UDim2.new(0, 0, 0.5, -2),
             BackgroundColor3 = C.ControlBg,
             ZIndex = 6,
         }, trackHitbox)
@@ -208,14 +204,14 @@ return function(Ctx, Theme, ColorPicker)
             ZIndex = 7,
         }, track)
 
+        -- Cleaner knob, no harsh stroke
         local knob = Theme.Create("Frame", {
-            Size = UDim2.new(0, 12, 0, 12),
+            Size = UDim2.new(0, 14, 0, 14),
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.new(0, 0, 0.5, 0),
-            BackgroundColor3 = C.ToggleKnob,
+            BackgroundColor3 = Color3.new(1, 1, 1), 
             ZIndex = 8,
         }, track)
-        Theme.Stroke(knob, C.Accent, 1.5, 0)
 
         local function RenderValue(val)
             local pct = math.clamp((val - safeMin) / math.max(0.0001, (max - safeMin)), 0, 1)
