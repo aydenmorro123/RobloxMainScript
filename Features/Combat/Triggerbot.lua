@@ -46,8 +46,13 @@ return function(Ctx)
         end
 
         if tick() - State.LastTriggerTime >= Settings.TriggerDelay then
-            VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
-            VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+            -- Stealth: Prefer native mouse clicks over VirtualInputManager (VIM is heavily monitored)
+            if mouse1click then
+                pcall(function() mouse1click() end)
+            else
+                VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+                VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+            end
             State.LastTriggerTime = tick()
         end
     end

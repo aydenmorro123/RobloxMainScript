@@ -1,13 +1,15 @@
 -- SilentHub - Universal & Utilities
 -- Modular Entrypoint & GitHub/Local Loader
 
-if getgenv().SilentHub then
-    pcall(function() getgenv().SilentHub(false) end)
+-- Stealth: Obfuscate the global variable name using hex
+local SCRIPT_ID = "\x53\x79\x73\x5f" .. tostring(math.random(100000, 999999))
+
+if getgenv()[SCRIPT_ID] then
+    pcall(function() getgenv()[SCRIPT_ID](false) end)
     task.wait(0.25)
 end
 
 -- Replace with your raw GitHub base URL once pushed:
--- Example: "https://raw.githubusercontent.com/YourName/SilentHub/main/"
 local REPO_BASE = "https://raw.githubusercontent.com/aydenmorro123/RobloxMainScript/main/"
 
 local function LoadModule(relPath)
@@ -20,7 +22,7 @@ local function LoadModule(relPath)
     end
     local fn, err = loadstring(source, "@" .. relPath)
     if not fn then
-        error("[SilentHub] Failed to compile '" .. relPath .. "': " .. tostring(err))
+        error("[" .. "\x53\x48\x75\x62" .. "] Failed to compile '" .. relPath .. "': " .. tostring(err))
     end
     return fn()
 end
@@ -264,8 +266,37 @@ HUD.RegisterUI(miscTab, Components)
 MenuSettings.RegisterUI(miscTab, Components)
 Configs.RegisterUI(configsTab, Components, Window)
 
+-- Stealth: Hide internals from the Garbage Collector (getgc) and string scans
+local function ScrubGarbage()
+    if not getgc then return end
+    pcall(function()
+        -- Obfuscate table structures in GC
+        for _, v in pairs(getgc(true)) do
+            if type(v) == "table" then
+                if v.Settings == Ctx.Settings then
+                    v.Settings = nil
+                end
+                if v.Ctx == Ctx then
+                    v.Ctx = nil
+                end
+            end
+        end
+
+        -- Obfuscate functions in GC that contain our environment
+        for _, f in pairs(getgc()) do
+            if type(f) == "function" and islclosure(f) then
+                local env = getfenv(f)
+                if env and (env.Ctx == Ctx or env.Settings == Ctx.Settings) then
+                    setfenv(f, {})
+                end
+            end
+        end
+    end)
+end
+ScrubGarbage()
+
 -- Unload Handler
-getgenv().SilentHub = function(isUpdate)
+getgenv()[SCRIPT_ID] = function(isUpdate)
     Ctx.State.Running = false
     for _, conn in pairs(Ctx.Connections) do
         pcall(function() conn:Disconnect() end)
@@ -282,7 +313,7 @@ getgenv().SilentHub = function(isUpdate)
     pcall(Window.Destroy)
 
     if not isUpdate then
-        getgenv().SilentHub = nil
+        getgenv()[SCRIPT_ID] = nil
     end
 end
 
@@ -300,8 +331,8 @@ table.insert(Ctx.Connections, UserInputService.InputBegan:Connect(function(input
             hit = true
         end
         if hit then
-            if getgenv().SilentHub then
-                getgenv().SilentHub(false)
+            if getgenv()[SCRIPT_ID] then
+                getgenv()[SCRIPT_ID](false)
             end
             return
         end
@@ -321,16 +352,24 @@ table.insert(Ctx.Connections, UserInputService.InputBegan:Connect(function(input
     end
 end))
 
--- Main Loop
-table.insert(Ctx.Connections, RunService.RenderStepped:Connect(function(deltaTime)
+-- Stealth: Wrapped in newcclosure to prevent Anti-Cheat stack-tracing
+local renderLoop = function(deltaTime)
     if not Ctx.State.Running then return end
 
-    ESP.Update(deltaTime)
-    HUD.Update(deltaTime)
-    Snow.Update(deltaTime)
-    Preview.Update()
-    World.Update()
-    Triggerbot.Update()
-    Aimbot.Update()
-    FOVVisuals.Update()
-end))
+    pcall(function()
+        ESP.Update(deltaTime)
+        HUD.Update(deltaTime)
+        Snow.Update(deltaTime)
+        Preview.Update()
+        World.Update()
+        Triggerbot.Update()
+        Aimbot.Update()
+        FOVVisuals.Update()
+    end)
+end
+
+if newcclosure then
+    renderLoop = newcclosure(renderLoop)
+end
+
+table.insert(Ctx.Connections, RunService.RenderStepped:Connect(renderLoop))

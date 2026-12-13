@@ -3,28 +3,27 @@
 
 return function(Ctx, Targeting)
     local Settings = Ctx.Settings
-    local CoreGui = Ctx.Services.CoreGui
 
     local Chams = {
         Cache = {},
         Folder = nil,
     }
 
-    -- Stealth: Create a hidden folder in Camera (or gethui) to hold highlights
-    -- Parenting Highlights to the character is easily detected by anti-cheats.
+    -- Stealth: Use gethui to hide from workspace/CoreGui scanners
     local function GetHiddenFolder()
         if Chams.Folder and Chams.Folder.Parent then return Chams.Folder end
-        local cam = workspace.CurrentCamera
-        if not cam then return nil end
         
         local folder = Instance.new("Folder")
-        folder.Name = "RbxNode_" .. tostring(math.random(100000, 999999))
+        folder.Name = "\x52\x62\x78" .. tostring(math.random(100000, 999999))
+        
         if gethui then
             pcall(function() folder.Parent = gethui() end)
         end
         if not folder.Parent then
-            folder.Parent = cam
+            local cam = workspace.CurrentCamera
+            if cam then folder.Parent = cam end
         end
+        
         Chams.Folder = folder
         return folder
     end
@@ -69,7 +68,7 @@ return function(Ctx, Targeting)
             if not folder then return end
             
             local hl = Instance.new("Highlight")
-            hl.Name = "Sys_" .. tostring(math.random(1000, 9999))
+            hl.Name = "\x48\x6c\x5f" .. tostring(math.random(1000, 9999))
             hl.Parent = folder
             hl.Adornee = char
             hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop

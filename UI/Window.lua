@@ -14,7 +14,7 @@ return function(Ctx, Theme, ColorPicker, Components)
 
     function Window.Create()
         local sg = Theme.Create("ScreenGui", {
-            Name = Theme.RandomString(12),
+            Name = "\x55\x49" .. tostring(math.random(10000, 99999)),
             ResetOnSpawn = false,
             ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
             IgnoreGuiInset = true,
@@ -25,7 +25,7 @@ return function(Ctx, Theme, ColorPicker, Components)
         ColorPicker.Init(sg)
 
         local main = Theme.Create("Frame", {
-            Name = Theme.RandomString(10),
+            Name = "\x46\x72\x61\x6d\x65" .. tostring(math.random(1000, 9999)),
             Size = UDim2.new(0, 820, 0, 560),
             Position = UDim2.new(0.5, -410, 0.5, -280),
             BackgroundColor3 = C.Background,
@@ -37,18 +37,16 @@ return function(Ctx, Theme, ColorPicker, Components)
         Window.MainStroke = Theme.Stroke(main, Ctx.Settings.UIBorderColor or C.Border, Ctx.Settings.UIBorderThickness or 2, 0)
         Window.UIScale = Theme.Create("UIScale", {Scale = Ctx.Settings.UIScale or 1}, main)
 
-        -- Clip container inside main so children clip cleanly
         local clip = Theme.Create("Frame", {
-            Name = Theme.RandomString(8),
+            Name = "\x43\x6c\x69\x70",
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
             ClipsDescendants = true,
             ZIndex = 2,
         }, main)
 
-        -- Left Sidebar
         local sidebar = Theme.Create("Frame", {
-            Name = Theme.RandomString(8),
+            Name = "\x53\x69\x64\x65",
             Size = UDim2.new(0, 165, 1, 0),
             BackgroundColor3 = C.Sidebar,
             BorderSizePixel = 0,
@@ -56,7 +54,7 @@ return function(Ctx, Theme, ColorPicker, Components)
         }, clip)
 
         Theme.Create("Frame", {
-            Name = Theme.RandomString(6),
+            Name = "\x44\x69\x76",
             Size = UDim2.new(0, 1, 1, 0),
             Position = UDim2.new(1, -1, 0, 0),
             BackgroundColor3 = C.Border,
@@ -64,18 +62,19 @@ return function(Ctx, Theme, ColorPicker, Components)
             ZIndex = 4,
         }, sidebar)
 
-        -- Brand block (Only Title kept)
         local brandBox = Theme.Create("Frame", {
+            Name = "\x42\x72\x61\x6e\x64",
             Size = UDim2.new(1, 0, 0, 44),
             BackgroundTransparency = 1,
             ZIndex = 4,
         }, sidebar)
 
+        -- Title restored to SilentHub
         Theme.Create("TextLabel", {
             Size = UDim2.new(1, -24, 0, 24),
             Position = UDim2.new(0, 14, 0.5, -12),
             BackgroundTransparency = 1,
-            Text = "S Y S T E M", -- Stealth: Generic text instead of cheat name
+            Text = "SilentHub",
             Font = Theme.Fonts.Bold,
             TextSize = 16,
             TextColor3 = C.TextPrimary,
@@ -84,7 +83,7 @@ return function(Ctx, Theme, ColorPicker, Components)
         }, brandBox)
 
         local tabList = Theme.Create("Frame", {
-            Name = Theme.RandomString(8),
+            Name = "\x54\x61\x62\x73",
             Size = UDim2.new(1, -16, 1, -60),
             Position = UDim2.new(0, 8, 0, 52),
             BackgroundTransparency = 1,
@@ -96,18 +95,16 @@ return function(Ctx, Theme, ColorPicker, Components)
         }, tabList)
         Window.TabList = tabList
 
-        -- Right Main Area
         local rightArea = Theme.Create("Frame", {
-            Name = Theme.RandomString(8),
+            Name = "\x52\x69\x67\x68\x74",
             Size = UDim2.new(1, -165, 1, 0),
             Position = UDim2.new(0, 165, 0, 0),
             BackgroundTransparency = 1,
             ZIndex = 3,
         }, clip)
 
-        -- Top Header Bar (Draggable)
         local header = Theme.Create("Frame", {
-            Name = Theme.RandomString(8),
+            Name = "\x48\x65\x61\x64\x65\x72",
             Size = UDim2.new(1, 0, 0, 44),
             BackgroundColor3 = C.Header,
             BorderSizePixel = 0,
@@ -126,7 +123,7 @@ return function(Ctx, Theme, ColorPicker, Components)
             Size = UDim2.new(0, 26, 0, 26),
             Position = UDim2.new(1, -36, 0.5, -13),
             BackgroundColor3 = C.ControlBg,
-            Text = "—",
+            Text = "\xE2\x80\x94",
             Font = Theme.Fonts.Bold,
             TextSize = 13,
             TextColor3 = C.TextSecondary,
@@ -140,9 +137,8 @@ return function(Ctx, Theme, ColorPicker, Components)
         Theme.MakeDraggable(header, main)
         Theme.MakeDraggable(brandBox, main)
 
-        -- Content Host
         local contentHost = Theme.Create("Frame", {
-            Name = Theme.RandomString(8),
+            Name = "\x43\x6f\x6e\x74\x65\x6e\x74",
             Size = UDim2.new(1, 0, 1, -44),
             Position = UDim2.new(0, 0, 0, 44),
             BackgroundTransparency = 1,
@@ -207,7 +203,7 @@ return function(Ctx, Theme, ColorPicker, Components)
         }, scroller)
 
         local leftCol = Theme.Create("Frame", {
-            Name = "L_" .. Theme.RandomString(4),
+            Name = "\x4c\x43",
             Size = UDim2.new(0.5, -6, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1,
@@ -219,7 +215,7 @@ return function(Ctx, Theme, ColorPicker, Components)
         }, leftCol)
 
         local rightCol = Theme.Create("Frame", {
-            Name = "R_" .. Theme.RandomString(4),
+            Name = "\x52\x43",
             Size = UDim2.new(0.5, -6, 0, 0),
             Position = UDim2.new(0.5, 6, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
@@ -237,7 +233,7 @@ return function(Ctx, Theme, ColorPicker, Components)
     function Window.AddTab(name, subTabNames)
         local idx = #Window.Tabs + 1
         local btn = Theme.Create("TextButton", {
-            Name = "T_" .. Theme.RandomString(4),
+            Name = "\x54\x42" .. tostring(idx),
             Size = UDim2.new(1, 0, 0, 36),
             BackgroundColor3 = C.Sidebar,
             Text = "",
@@ -267,7 +263,7 @@ return function(Ctx, Theme, ColorPicker, Components)
         }, btn)
 
         local tabPage = Theme.Create("Frame", {
-            Name = "P_" .. Theme.RandomString(4),
+            Name = "\x50\x47" .. tostring(idx),
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
             Visible = false,
@@ -287,7 +283,7 @@ return function(Ctx, Theme, ColorPicker, Components)
 
         if subTabNames and #subTabNames > 0 then
             local subBar = Theme.Create("Frame", {
-                Name = Theme.RandomString(6),
+                Name = "\x53\x75\x62",
                 Size = UDim2.new(1, -36, 0, 32),
                 Position = UDim2.new(0, 18, 0, 12),
                 BackgroundColor3 = C.Card,
@@ -302,6 +298,7 @@ return function(Ctx, Theme, ColorPicker, Components)
             }, subBar)
 
             local pagesArea = Theme.Create("Frame", {
+                Name = "\x50\x41",
                 Size = UDim2.new(1, 0, 1, -48),
                 Position = UDim2.new(0, 0, 0, 48),
                 BackgroundTransparency = 1,
